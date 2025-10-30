@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CartController;
 
@@ -13,11 +14,20 @@ Route::view('/products', 'products')->name('products');
 Route::get('/contact', function () {
     return view('contact');
 })->name('contact');
-
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.submit');
 
-// Cart and Checkout Routes
-Route::get('/cart', [CartController::class, 'checkout'])->name('cart.show'); // Display cart items
-Route::post('/cart/add', [CartController::class, 'addToCart'])->name('cart.add'); // Add item to cart
-Route::get('/checkout', [CartController::class, 'checkout'])->name('checkout'); // Checkout page (optional, can be same as cart)
-Route::post('/checkout', [CartController::class, 'placeOrder'])->name('checkout.placeOrder'); // Place order
+// Product + Cart + Checkout
+Route::view('/product-detail-one', 'product-detail-one')->name('product.detail');
+Route::view('/cart', 'cart')->name('cart');
+Route::view('/checkout', 'checkout')->name('checkout');
+Route::view('/thankyou', 'thankyou')->name('thankyou');
+
+
+// ✅ Static checkout POST route (no controller)
+Route::post('/checkout/place-order', function (Request $request) {
+    // Simulate order placement (no DB)
+    return redirect()->back()->with('success', 'Order placed successfully!');
+})->name('checkout.placeOrder');
+
+// (Optional) if you ever add cart remove feature:
+Route::delete('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');

@@ -50,48 +50,19 @@
       color: var(--gold) !important;
     }
 
-    .navbar-toggler {
-      border-color: var(--gold);
+    .navbar-nav .nav-item {
+      position: relative;
     }
 
-    .navbar-toggler-icon {
-      filter: invert(1) brightness(2);
-    }
-
-    /* ✅ Improved Mobile Menu */
-    @media (max-width: 992px) {
-      .navbar-collapse {
-        background-color: rgba(0, 0, 0, 0.95);
-        border: 2px solid var(--gold);
-        border-radius: 10px;
-        padding: 15px 0;
-        margin-top: 10px;
-        text-align: left; /* ✅ Added — aligns text to the left */
-      }
-
-      .navbar-nav {
-        align-items: flex-start; /* ✅ Added — ensures items align to left side */
-        text-align: left; /* ✅ Added */
-      }
-
-      .navbar-nav .nav-item {
-        margin: 8px 20px; /* ✅ Added little left spacing for cleaner look */
-      }
-
-      .navbar-nav .nav-link {
-        color: var(--white) !important;
-        font-size: 1.1rem;
-        font-weight: 500;
-        display: block;
-        transition: 0.3s;
-      }
-
-      .navbar-nav .nav-link:hover {
-        background-color: var(--gold);
-        color: var(--black) !important;
-        border-radius: 8px;
-        padding-left: 10px;
-      }
+    .navbar-nav .nav-link .cart-count {
+      background-color: var(--gold);
+      color: var(--black);
+      border-radius: 50%;
+      padding: 0.2rem 0.6rem;
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      font-size: 0.8rem;
     }
 
     /* ✅ Hero Section */
@@ -174,7 +145,9 @@
           <li class="nav-item"><a class="nav-link" href="{{ url('/about') }}">About</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url('/contact') }}">Contact</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url('/products') }}">Products</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ route('cart.show') }}">Cart</a></li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url('/cart') }}">Cart <span class="cart-count" id="cart-count">0</span></a>
+          </li>
         </ul>
       </div>
     </div>
@@ -190,5 +163,35 @@
 
   <!-- ✅ Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- 🛒 Cart JS -->
+  <script>
+    // Initialize the cart count from local storage
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartCountElement = document.getElementById('cart-count');
+
+    // Function to update the cart count in the navbar
+    function updateCartCount() {
+      cartCountElement.textContent = cart.length;
+    }
+
+    // Listen for adding items to the cart and update the cart
+    function addToCart(product) {
+      cart.push(product);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    // Initial update of cart count when the page loads
+    updateCartCount();
+
+    // Sample add to cart (Replace with actual functionality)
+    // Example: Add a product with ID, name, and price
+    function sampleAddToCart() {
+      const sampleProduct = { id: 1, name: 'Sample Product', price: 20 };
+      addToCart(sampleProduct);
+    }
+  </script>
+
 </body>
 </html>
