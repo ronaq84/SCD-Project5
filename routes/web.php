@@ -4,17 +4,21 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\ProductController;
 
 // Static pages
 Route::view('/', 'home');
 Route::view('/about', 'about');
-Route::view('/products', 'products')->name('products');
+Route::resource('/admin/products', ProductController::class);
+
 
 // Contact page
 Route::get('/contact', function () {
     return view('contact');
 })->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.submit');
+Route::get('/products', [ProductController::class, 'frontendProducts'])->name('products.front');
+
 
 // Product + Cart + Checkout
 Route::view('/product-detail-one', 'product-detail-one')->name('product.detail');

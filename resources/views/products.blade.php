@@ -68,32 +68,27 @@
 <section class="products-section">
   <h2>Our Cameras for Rent</h2>
 
-  @php
-    $products = [
-        ['id'=>1,'name'=>'Canon EOS R5','price'=>15,'image'=>'images/cameras/camera1.jpg'],
-        ['id'=>2,'name'=>'Nikon Z7 II','price'=>15,'image'=>'images/cameras/camera2.jpg'],
-        ['id'=>3,'name'=>'Sony Alpha A7 IV','price'=>10,'image'=>'images/cameras/camera3.jpg'],
-        ['id'=>4,'name'=>'Fujifilm X-T4','price'=>20,'image'=>'images/cameras/camera4.jpg'],
-        ['id'=>5,'name'=>'Panasonic Lumix S5','price'=>10,'image'=>'images/cameras/camera5.jpg'],
-        ['id'=>6,'name'=>'Canon EOS 5D Mark IV','price'=>20,'image'=>'images/cameras/camera6.jpg'],
-      ];
-  @endphp
+  @foreach ($products as $product)
+
 
   <div class="products-grid">
     @foreach ($products as $product)
-      <div class="product-card" 
-        data-id="{{ $product['id'] }}" 
-        data-name="{{ $product['name'] }}" 
-        data-price="{{ $product['price'] }}" 
-        data-image="{{ $product['image'] }}">
-        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}">
-        <div class="product-info">
-          <h3>{{ $product['name'] }}</h3>
-          <p>${{ $product['price'] }} / day</p>
-          <button class="add-btn">Add to Cart</button>
-          <a href="/product-detail-one" class="btn btn-detail">View Details</a>
-        </div>
-      </div>
+    <div class="product-card" 
+  data-id="{{ $product->id }}" 
+  data-name="{{ $product->name }}" 
+  data-price="{{ $product->price }}" 
+  data-image="{{ $product->image }}">
+  
+  <img src="{{ $product->image }}" alt="{{ $product->name }}">
+  
+  <div class="product-info">
+    <h3>{{ $product->name }}</h3>
+    <p>${{ $product->price }} / day</p>
+    <button class="add-btn">Add to Cart</button>
+    <a href="/product-detail-one" class="btn btn-detail">View Details</a>
+  </div>
+</div>
+
     @endforeach
   </div>
 </section>
