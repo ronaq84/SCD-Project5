@@ -1,200 +1,171 @@
 @extends('layouts.app')
-@section('title', 'Your Cart')
+
+@section('title', 'Shopping Cart')
 
 @section('content')
-<style>
-.cart-section {
-  padding: 80px 5%;
-  background: linear-gradient(to bottom, rgba(85,85,85,0.8), rgba(15,15,15,1));
-  color: #fff;
-  text-align: center;
-}
-.cart-section h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.8rem;
-  color: #d4af37;
-  margin-bottom: 40px;
-}
-.cart-table {
-  width: 100%;
-  max-width: 900px;
-  margin: auto;
-  border-collapse: collapse;
-  background: rgba(255,255,255,0.05);
-  border-radius: 15px;
-  overflow: hidden;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-}
-.cart-table th, .cart-table td {
-  padding: 15px;
-  border-bottom: 1px solid #444;
-  text-align: center;
-}
-.cart-table th {
-  background: rgba(212,175,55,0.15);
-  color: #ffdb58;
-}
-.cart-table td img {
-  width: 80px;
-  height: 60px;
-  border-radius: 8px;
-  object-fit: cover;
-}
-.qty-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-}
-.qty-btn {
-  background: #d4af37;
-  border: none;
-  color: #000;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-weight: 700;
-  cursor: pointer;
-}
-.qty-btn:hover {
-  background: #ffdb58;
-}
-.remove-btn {
-  background: linear-gradient(135deg, #ff5555, #ff9999);
-  color: #000;
-  border: none;
-  padding: 8px 15px;
-  border-radius: 25px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: 0.3s;
-}
-.remove-btn:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #ff3333, #ff7777);
-}
-.total {
-  font-size: 1.3rem;
-  margin-top: 30px;
-  color: #ffdb58;
-}
-.checkout-btn {
-  display: inline-block;
-  background: linear-gradient(135deg,#d4af37,#f5e6a2);
-  color: #000;
-  padding: 12px 30px;
-  border-radius: 30px;
-  font-weight: 600;
-  text-decoration: none;
-  margin-top: 25px;
-  transition: all 0.3s ease;
-}
-.checkout-btn:hover {
-  background: linear-gradient(135deg,#b9972a,#ffe57f);
-  transform: translateY(-3px);
-}
-.empty-cart {
-  font-size: 1.2rem;
-  color: #ccc;
-  margin-top: 50px;
-}
-</style>
+<div class="container py-4">
 
-<section class="cart-section">
-  <h2>Your Rental Cart</h2>
+    <!-- Cart Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">🛒 Shopping Cart</h2>
+        <div>
+            <span class="badge bg-danger" id="cartCount">0 items</span>
+            <button class="btn btn-outline-danger ms-2" onclick="clearCart()">Clear Cart</button>
+        </div>
+    </div>
 
-  <table class="cart-table" id="cart-table" style="display:none;">
-    <thead>
-      <tr>
-        <th>Image</th>
-        <th>Camera</th>
-        <th>Price/Day</th>
-        <th>Quantity</th>
-        <th>Subtotal</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody id="cart-body"></tbody>
-  </table>
+    <!-- Cart Items -->
+    <div id="cartContent" class="row g-3">
+        <!-- Empty cart placeholder -->
+        <div class="col-12" id="emptyCart">
+            <div class="card text-center bg-dark text-light border-secondary p-5">
+                <h4>Your cart is empty</h4>
+                <p>Add some products to get started!</p>
+                <a href="/products" class="btn btn-outline-light mt-3">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
 
-  <div class="total" id="total"></div>
-  <a href="{{ url('/checkout') }}" class="checkout-btn" id="checkout-btn" style="display:none;">Proceed to Checkout</a>
+    <!-- Cart Summary -->
+    <div id="cartSummary" class="card bg-dark text-light border-secondary mt-4 p-3" style="display:none;">
+        <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal:</span>
+            <span id="subtotal">$0.00</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+            <span>Shipping:</span>
+            <span id="shipping">$10.00</span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-2">
+            <span>Total:</span>
+            <span id="total">$0.00</span>
+        </div>
 
-  <p class="empty-cart" id="empty-msg" style="display:none;">Your cart is empty. Go add some cameras!</p>
-</section>
+        <div class="d-flex gap-2 mt-3">
+            <a href="/products" class="btn btn-outline-light flex-fill">Continue Shopping</a>
+            <button class="btn btn-success flex-fill" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  let cart = JSON.parse(localStorage.getItem('cart')) || [];
-  const tbody = document.getElementById('cart-body');
-  const totalDiv = document.getElementById('total');
-  const emptyMsg = document.getElementById('empty-msg');
-  const cartTable = document.getElementById('cart-table');
-  const checkoutBtn = document.getElementById('checkout-btn');
+    loadCart();
+});
 
-  const renderCart = () => {
-    tbody.innerHTML = '';
-    let total = 0;
+function loadCart() {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartContent = document.getElementById('cartContent');
+    const cartSummary = document.getElementById('cartSummary');
+    const cartCount = document.getElementById('cartCount');
 
+    // Update cart count
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    cartCount.textContent = totalItems + ' item' + (totalItems !== 1 ? 's' : '');
+
+    // Empty cart
     if (cart.length === 0) {
-      emptyMsg.style.display = 'block';
-      cartTable.style.display = 'none';
-      checkoutBtn.style.display = 'none';
-      totalDiv.innerHTML = '';
-      return;
+        cartContent.innerHTML = `
+            <div class="col-12">
+                <div class="card text-center bg-dark text-light border-secondary p-5">
+                    <h4>Your cart is empty</h4>
+                    <p>Add some products to get started!</p>
+                    <a href="/products" class="btn btn-outline-light mt-3">Continue Shopping</a>
+                </div>
+            </div>
+        `;
+        cartSummary.style.display = 'none';
+        return;
     }
 
-    cartTable.style.display = 'table';
-    checkoutBtn.style.display = 'inline-block';
-    emptyMsg.style.display = 'none';
+    cartSummary.style.display = 'block';
 
-    cart.forEach(item => {
-      const subtotal = item.price * item.quantity;
-      total += subtotal;
+    // Build cart items
+    let html = '';
+    let subtotal = 0;
 
-      const row = `
-        <tr>
-          <td><img src="${item.image}" alt="${item.name}"></td>
-          <td>${item.name}</td>
-          <td>$${item.price}</td>
-          <td>
-            <div class="qty-controls">
-              <button class="qty-btn decrease" data-id="${item.id}">-</button>
-              <span>${item.quantity}</span>
-              <button class="qty-btn increase" data-id="${item.id}">+</button>
+    cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+
+        html += `
+        <div class="col-12">
+            <div class="card bg-dark text-light border-secondary d-flex flex-row align-items-center p-3">
+                <img src="${item.image || 'https://via.placeholder.com/80'}" 
+                     class="img-thumbnail me-3" style="width:80px; height:80px; object-fit:cover;" 
+                     alt="${item.name}">
+                <div class="flex-grow-1">
+                    <div class="fw-bold">${item.name}</div>
+                    <div>$${parseFloat(item.price).toFixed(2)} / day</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-light btn-sm" onclick="changeQuantity(${index}, -1)">-</button>
+                    <span>${item.quantity}</span>
+                    <button class="btn btn-outline-light btn-sm" onclick="changeQuantity(${index}, 1)">+</button>
+                </div>
+                <div class="ms-3 fw-bold">$${itemTotal.toFixed(2)}</div>
+                <button class="btn btn-outline-danger ms-3" onclick="removeItem(${index})">Remove</button>
             </div>
-          </td>
-          <td>$${subtotal}</td>
-          <td><button class="remove-btn" data-id="${item.id}">Remove</button></td>
-        </tr>`;
-      tbody.insertAdjacentHTML('beforeend', row);
+        </div>
+        `;
     });
 
-    totalDiv.innerHTML = `<strong>Total Rent per Day:</strong> $${total}`;
-  };
+    cartContent.innerHTML = html;
 
-  // Event delegation for +, -, remove
-  document.addEventListener('click', e => {
-    const id = e.target.dataset.id;
+    // Totals
+    const shipping = 10.00;
+    const total = subtotal + shipping;
+    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('shipping').textContent = '$' + shipping.toFixed(2);
+    document.getElementById('total').textContent = '$' + total.toFixed(2);
+}
 
-    if (e.target.classList.contains('increase')) {
-      const item = cart.find(i => i.id == id);
-      item.quantity++;
-    } else if (e.target.classList.contains('decrease')) {
-      const item = cart.find(i => i.id == id);
-      if (item.quantity > 1) item.quantity--;
-      else cart = cart.filter(i => i.id != id); // remove if 0
-    } else if (e.target.classList.contains('remove-btn')) {
-      cart = cart.filter(i => i.id != id);
-    } else {
-      return;
+// Increase/decrease quantity
+function changeQuantity(index, delta) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    if (!cart[index]) return;
+
+    cart[index].quantity += delta;
+
+    if (cart[index].quantity < 1) {
+        // Remove if quantity is less than 1
+        cart.splice(index, 1);
     }
 
     localStorage.setItem('cart', JSON.stringify(cart));
-    renderCart();
-  });
+    loadCart();
+}
 
-  renderCart();
-});
+// Remove single item
+function removeItem(index) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    if (!cart[index]) return;
+
+    if (confirm('Remove this item from cart?')) {
+        cart.splice(index, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        loadCart();
+    }
+}
+
+// Clear entire cart
+function clearCart() {
+    if (confirm('Clear all items from cart?')) {
+        localStorage.removeItem('cart');
+        loadCart();
+    }
+}
+
+// Checkout
+function checkout() {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    if (cart.length === 0) {
+        alert('Your cart is empty!');
+        return;
+    }
+    alert('Proceeding to checkout!\nTotal items: ' + cart.reduce((sum, i) => sum + i.quantity, 0));
+}
+
 </script>
 @endsection

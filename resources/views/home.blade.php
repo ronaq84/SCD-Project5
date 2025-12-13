@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+
 <!--
   Full Home Blade — The R Studio
   - Navbar + Hero + About + Portfolio + Why Choose Us + Packages

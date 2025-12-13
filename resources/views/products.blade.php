@@ -1,128 +1,118 @@
 @extends('layouts.app')
 
-@section('title', 'Our Products')
+@section('title', 'Camera Rentals')
 
 @section('content')
-<style>
-.products-section {
-  padding: 80px 5%;
-  background: linear-gradient(to bottom, rgba(20,20,20,0.95), rgba(0,0,0,1));
-  color: #fff;
-  text-align: center;
-}
-.products-section h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.8rem;
-  color: #d4af37;
-  margin-bottom: 40px;
-}
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);  /* Fixed 3x3 grid */
-  gap: 30px;
-}
-.product-card {
-  background: rgba(255,255,255,0.05);
-  border-radius: 15px;
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-  transition: transform 0.3s ease;
-}
-.product-card:hover {
-  transform: translateY(-5px);
-}
-.product-card img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-}
-.product-info {
-  padding: 20px;
-}
-.product-info h3 {
-  font-size: 1.3rem;
-  color: #ffdb58;
-  margin-bottom: 10px;
-}
-.product-info p {
-  font-size: 1rem;
-  color: #ccc;
-}
-.add-btn {
-  margin-top: 15px;
-  background: linear-gradient(135deg,#d4af37,#f5e6a2);
-  color: #000;
-  padding: 10px 25px;
-  border-radius: 25px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: 0.3s;
-}
-.add-btn:hover {
-  background: linear-gradient(135deg,#b9972a,#ffe57f);
-  transform: translateY(-2px);
-}
-</style>
+<div class="container py-4">
 
-<section class="products-section">
-  <h2>Our Cameras for Rent</h2>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">📷 Camera Rentals</h2>
 
-  @foreach ($products as $product)
+        <a href="{{ url('/cart') }}" class="btn btn-outline-light">
+            Cart
+            <span id="cartHeaderCount" class="badge bg-danger ms-1">0</span>
+        </a>
+    </div>
 
+    <!-- Products -->
+    <div class="row g-4">
+        @foreach($products as $product)
+            <div class="col-md-4">
+                <div class="card h-100 shadow bg-dark text-light border-secondary">
 
-  <div class="products-grid">
-    @foreach ($products as $product)
-    <div class="product-card" 
-  data-id="{{ $product->id }}" 
-  data-name="{{ $product->name }}" 
-  data-price="{{ $product->price }}" 
-  data-image="{{ $product->image }}">
-  
-  <img src="{{ $product->image }}" alt="{{ $product->name }}">
-  
-  <div class="product-info">
-    <h3>{{ $product->name }}</h3>
-    <p>${{ $product->price }} / day</p>
-    <button class="add-btn">Add to Cart</button>
-    <a href="/product-detail-one" class="btn btn-detail">View Details</a>
-  </div>
+                    <img
+                        src="{{ $product->image }}"
+                        class="card-img-top"
+                        alt="{{ $product->name }}"
+                        onerror="this.src='https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=80'"
+                        style="height:200px;object-fit:cover;"
+                    >
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ $product->name }}</h5>
+
+                        <p class="fw-bold mb-3">
+                            ${{ number_format($product->price, 2) }} / day
+                        </p>
+
+                        <button
+                            class="btn btn-outline-light mt-auto add-to-cart"
+                            data-id="{{ $product->id }}"
+                            data-name="{{ $product->name }}"
+                            data-price="{{ $product->price }}"
+                            data-image="{{ $product->image }}"
+                        >
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
 </div>
 
-    @endforeach
-  </div>
-</section>
+<!-- Bootstrap Toast -->
+<div
+    id="notification"
+    class="toast position-fixed top-0 end-0 m-3 text-bg-success border-0"
+    role="alert"
+>
+    <div class="d-flex">
+        <div class="toast-body"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+</div>
 
 <script>
-document.querySelectorAll('.add-btn').forEach(button => {
-  button.addEventListener('click', e => {
-    const card = e.target.closest('.product-card');
-    const product = {
-      id: card.dataset.id,
-      name: card.dataset.name,
-      price: parseFloat(card.dataset.price),
-      image: card.dataset.image,
-      quantity: 1
-    };
+document.addEventListener('DOMContentLoaded', () => {
+    updateCartCount();
 
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function () {
+            const product = {
+                id: this.dataset.id,
+                name: this.dataset.name,
+                price: this.dataset.price,
+                image: this.dataset.image,
+                quantity: 1
+            };
+            addToCart(product, this);
+        });
+    });
+});
+
+function addToCart(product, button) {
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
-    // Check if product exists — if yes, increase quantity instead of blocking
-    const existing = cart.find(item => item.id == product.id);
-    if (existing) {
-      existing.quantity += 1;
-      // alert(`${product.name} quantity increased to ${existing.quantity}!`);
-    } else {
-      cart.push(product);
-      // alert(`${product.name} added to cart!`);
-    }
+    const index = cart.findIndex(item => item.id === product.id);
+    index !== -1 ? cart[index].quantity++ : cart.push(product);
 
-    // Save updated cart to localStorage
     localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
 
-    // Reload page to reflect the changes
-    window.location.reload();
-  });
-});
+    showToast(product.name + ' added to cart');
+
+    button.disabled = true;
+    button.textContent = 'Added ✓';
+
+    setTimeout(() => {
+        button.disabled = false;
+        button.textContent = 'Add to Cart';
+    }, 1200);
+}
+
+function updateCartCount() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    document.getElementById('cartHeaderCount').textContent =
+        cart.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function showToast(message) {
+    const toastEl = document.getElementById('notification');
+    toastEl.querySelector('.toast-body').textContent = message;
+    new bootstrap.Toast(toastEl).show();
+}
 </script>
 @endsection

@@ -145,6 +145,8 @@
           <li class="nav-item"><a class="nav-link" href="{{ url('/about') }}">About</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url('/contact') }}">Contact</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url('/products') }}">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url('/admin/products') }}">Admin</a></li>
+
           <li class="nav-item">
             <a class="nav-link" href="{{ url('/cart') }}">Cart <span class="cart-count" id="cart-count">0</span></a>
           </li>

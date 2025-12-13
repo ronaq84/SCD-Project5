@@ -24,6 +24,12 @@ Route::get('/products', [ProductController::class, 'frontendProducts'])->name('p
 Route::view('/product-detail-one', 'product-detail-one')->name('product.detail');
 Route::view('/cart', 'cart')->name('cart');
 Route::view('/checkout', 'checkout')->name('checkout');
+
+// Order confirmation
+Route::get('/checkout/confirm', function() {
+    return view('checkout.confirm');
+})->name('checkout.confirm');
+
 Route::view('/thankyou', 'thankyou')->name('thankyou');
 
 
